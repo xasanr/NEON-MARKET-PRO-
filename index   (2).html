@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NEON MARKET PRO</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#0f0f1a;
+    
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+header{
+    padding:20px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    background:linear-gradient(90deg,#00f0ff,#8a2be2);
+    box-shadow:0 0 20px #00f0ff;
+}
+
+.container{
+    width:95%;
+    max-width:900px;
+    margin:auto;
+    padding:15px;
+}
+
+.card{
+    background:#1a1a2e;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:20px;
+    box-shadow:0 0 15px rgba(0,240,255,0.2);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:#00f0ff;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:10px;
+    background:#111827;
+    color:white;
+    outline:none;
+}
+
+input::placeholder{
+    color:#aaa;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(90deg,#00f0ff,#8a2be2);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    opacity:0.9;
+    transform:scale(1.02);
+}
+
+.hidden{
+    display:none;
+}
+
+.ad{
+    background:#111827;
+    padding:10px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.ad img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:10px;
+    display:block;
+}
+
+.ad h4{
+    margin-top:10px;
+    margin-bottom:5px;
+}
+
+.price{
+    color:#00ffcc;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.chat{
+    background:#111;
+    border-radius:10px;
+    padding:10px;
+    height:250px;
+    overflow:auto;
+    margin-bottom:10px;
+}
+
+.message{
+    background:#1f2937;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.message b{
+    color:#00f0ff;
+}
+
+.empty{
+    color:#999;
+    text-align:center;
+    padding:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+⚡️ NEON MARKET PRO
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+
+    <h3>🔐 Login</h3>
+
+    <input
+    type="text"
+    id="username"
+    placeholder="Ismingiz">
+
+    <button onclick="login()">
+        Kirish
+    </button>
+
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+    <!-- ADD AD -->
+    <div class="card">
+
+        <h3>➕ E'lon qo‘shish</h3>
+
+        <input
+        type="text"
+        id="title"
+        placeholder="Mahsulot nomi">
+
+        <input
+        type="number"
+        id="price"
+        placeholder="Narxi">
+
+        <input
+        type="file"
+        id="file">
+
+        <button onclick="addAd()">
+            Qo‘shish
+        </button>
+
+    </div>
+
+    <!-- ADS -->
+    <div class="card">
+
+        <h3>📢 E'lonlar</h3>
+
+        <div id="ads"></div>
+
+    </div>
+
+    <!-- CHAT -->
+    <div class="card">
+
+        <h3>💬 Chat</h3>
+
+        <div class="chat" id="chatBox"></div>
+
+        <input
+        type="text"
+        id="msg"
+        placeholder="Xabar yozing">
+
+        <button onclick="sendMsg()">
+            Yuborish
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+var user =
+localStorage.getItem("user");
+
+var ads =
+JSON.parse(localStorage.getItem("ads") || "[]");
+
+var chat =
+JSON.parse(localStorage.getItem("chat") || "[]");
+
+/* LOGIN */
+
+function login(){
+
+    var name =
+    document.getElementById("username").value;
+
+    name =
+    name.replace(/^\s+|\s+$/g,'');
+
+    if(name == ""){
+
+        alert("Ism kiriting");
+
+        return;
+    }
+
+    localStorage.setItem("user",name);
+
+    location.reload();
+}
+
+/* SHOW APP */
+
+if(user){
+
+    document.getElementById("loginBox")
+    .style.display = "none";
+
+    document.getElementById("app")
+    .className = "";
+}
+
+/* ADD AD */
+
+function addAd(){
+
+    var title =
+    document.getElementById("title").value;
+
+    var price =
+    document.getElementById("price").value;
+
+    var file =
+    document.getElementById("file").files[0];
+
+    title =
+    title.replace(/^\s+|\s+$/g,'');
+
+    price =
+    price.replace(/^\s+|\s+$/g,'');
+if(title == "" || price == ""){
+
+        alert("Ma'lumotlarni to‘ldiring");
+
+        return;
+    }
+
+    if(file){
+
+        var reader =
+        new FileReader();
+
+        reader.onload = function(e){
+
+            saveAd(
+                title,
+                price,
+                e.target.result
+            );
+        };
+
+        reader.readAsDataURL(file);
+
+    }else{
+
+        saveAd(
+            title,
+            price,
+            "https://picsum.photos/400/300"
+        );
+    }
+}
+
+/* SAVE AD */
+
+function saveAd(title,price,img){
+
+    ads.unshift({
+
+        title:title,
+        price:price,
+        img:img
+
+    });
+
+    localStorage.setItem(
+        "ads",
+        JSON.stringify(ads)
+    );
+
+    renderAds();
+
+    document.getElementById("title").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("file").value = "";
+}
+
+/* RENDER ADS */
+
+function renderAds(){
+
+    var html = "";
+
+    var i;
+
+    if(ads.length == 0){
+
+        html =
+        '<div class="empty">E\'lonlar yo\'q</div>';
+
+    }else{
+
+        for(i=0;i<ads.length;i++){
+
+            html +=
+
+            '<div class="ad">' +
+
+                '<img src="' +
+                ads[i].img +
+                '">' +
+
+                '<h4>' +
+                ads[i].title +
+                '</h4>' +
+
+                '<div class="price">' +
+                ads[i].price +
+               "so'm<div>" +
+                
+
+            '</div>';
+        }
+    }
+
+    document.getElementById("ads")
+    .innerHTML = html;
+}
+
+/* SEND MESSAGE */
+
+function sendMsg(){
+
+    var msg =
+    document.getElementById("msg").value;
+
+    msg =
+    msg.replace(/^\s+|\s+$/g,'');
+
+    if(msg == ""){
+
+        return;
+    }
+
+    chat.push({
+
+        user:user,
+        msg:msg
+
+    });
+
+    localStorage.setItem(
+        "chat",
+        JSON.stringify(chat)
+    );
+
+    document.getElementById("msg").value = "";
+
+    renderChat();
+}
+
+/* RENDER CHAT */
+
+function renderChat(){
+
+    var html = "";
+
+    var i;
+
+    if(chat.length == 0){
+
+        html =
+        
+'<div class="empty">Chat bo\'sh</div>';
+    }else{
+
+        for(i=0;i<chat.length;i++){
+
+            html +=
+
+            '<div class="message">' +
+
+                '<b>' +
+                chat[i].user +
+                ':</b> ' +
+
+                chat[i].msg +
+
+            '</div>';
+        }
+    }
+
+    document.getElementById("chatBox")
+    .innerHTML = html;
+}
+
+/* INIT */
+
+renderAds();
+
+renderChat();
+
+</script>
+
+</body>
+</html>
